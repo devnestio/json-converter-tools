@@ -1,0 +1,19 @@
+{
+  "name": "json-converter",
+  "version": "0.1.0",
+  "description": "Free, browser-only JSON conversion and validation tools",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "ajv": "^8.17.1",
+    "js-yaml": "^4.1.0",
+    "smol-toml": "^1.3.1",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4"
+  },
+  "license": "MIT"
+}

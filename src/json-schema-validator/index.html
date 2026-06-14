@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSON Schema Validator — Free, Browser-Only, No Server Upload</title>
+  <meta name="description" content="Validate JSON against a JSON Schema instantly in your browser. Your data never leaves your computer. Free, fast, and privacy-friendly.">
+  <link rel="canonical" href="https://json-converter-tools.pages.dev/json-schema-validator/">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header>
+    <a href="../" class="logo">⚙️ JSON Tools</a>
+    <nav>
+      <a href="../json-to-yaml/">JSON→YAML</a>
+      <a href="../yaml-to-json/">YAML→JSON</a>
+      <a href="../json-to-toml/">JSON→TOML</a>
+      <a href="../toml-to-json/">TOML→JSON</a>
+      <a href="../json-schema-validator/" class="active">Schema Validator</a>
+    </nav>
+  </header>
+  <div class="banner">⚡ Runs entirely in your browser. Your input data is never sent to a server.</div>
+
+  <main>
+    <h1>JSON Schema Validator</h1>
+    <p class="subtitle">Enter JSON data and a JSON Schema to validate.</p>
+
+    <div class="schema-layout">
+      <div class="schema-inputs">
+        <div class="schema-input">
+          <div class="pane-header">
+            <span class="pane-label">JSON Input</span>
+          </div>
+          <textarea id="jsonInput" placeholder='{"name": "Alice", "age": 30}' spellcheck="false"></textarea>
+        </div>
+        <div class="schema-input">
+          <div class="pane-header">
+            <span class="pane-label">JSON Schema</span>
+          </div>
+          <textarea id="schemaInput" placeholder='{
+  "type": "object",
+  "properties": {
+    "name": { "type": "string" },
+    "age":  { "type": "integer" }
+  },
+  "required": ["name", "age"]
+}' spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="validateBtn">Validate</button>
+        <button class="secondary" id="clearBtn">Clear</button>
+      </div>
+
+      <div id="result" class="result-area">
+        <span class="result-empty">Press the Validate button to see results.</span>
+      </div>
+    </div>
+  </main>
+
+  <footer>MIT License — All processing is done client-side. No data is collected or transmitted.</footer>
+
+  <script type="module">
+    import Ajv from 'https://esm.sh/ajv@8';
+
+    const jsonInput   = document.getElementById('jsonInput');
+    const schemaInput = document.getElementById('schemaInput');
+    const resultEl    = document.getElementById('result');
+    const validateBtn = document.getElementById('validateBtn');
+    const clearBtn    = document.getElementById('clearBtn');
+
+    function setResult(html) {
+      resultEl.innerHTML = html;
+    }
+
+    function validate() {
+      jsonInput.classList.remove('has-error');
+      schemaInput.classList.remove('has-error');
+
+      const jsonStr   = jsonInput.value.trim();
+      const schemaStr = schemaInput.value.trim();
+
+      if (!jsonStr) {
+        jsonInput.classList.add('has-error');
+        setResult('<span class="result-empty">Please enter JSON.</span>');
+        return;
+      }
+      if (!schemaStr) {
+        schemaInput.classList.add('has-error');
+        setResult('<span class="result-empty">Please enter a JSON Schema.</span>');
+        return;
+      }
+
+      let data, schema;
+      try { data = JSON.parse(jsonStr); }
+      catch {
+        jsonInput.classList.add('has-error');
+        setResult('<div class="result-invalid"><div class="result-title">❌ Failed to parse JSON. Please check the syntax.</div></div>');
+        return;
+      }
+      try { schema = JSON.parse(schemaStr); }
+      catch {
+        schemaInput.classList.add('has-error');
+        setResult('<div class="result-invalid"><div class="result-title">❌ Failed to parse JSON Schema. Please check the syntax.</div></div>');
+        return;
+      }
+
+      try {
+        const ajv = new Ajv();
+        const validateFn = ajv.compile(schema);
+        const valid = validateFn(data);
+
+        if (valid) {
+          setResult('<div class="result-valid">✅ Valid JSON. Passed schema validation.</div>');
+        } else {
+          const errors = (validateFn.errors ?? []).map(
+            (err) => `<li>${(err.instancePath || '(root)')} ${err.message ?? ''}</li>`
+          ).join('');
+          setResult(`<div class="result-invalid">
+            <div class="result-title">❌ Validation error: does not match schema</div>
+            <ul class="error-list">${errors}</ul>
+          </div>`);
+        }
+      } catch (e) {
+        setResult('<div class="result-invalid"><div class="result-title">❌ An error occurred during validation. Please check the schema format.</div></div>');
+      }
+    }
+
+    validateBtn.addEventListener('click', validate);
+
+    clearBtn.addEventListener('click', () => {
+      jsonInput.value = '';
+      schemaInput.value = '';
+      jsonInput.classList.remove('has-error');
+      schemaInput.classList.remove('has-error');
+      setResult('<span class="result-empty">Press the Validate button to see results.</span>');
+    });
+  </script>
+</body>
+</html>

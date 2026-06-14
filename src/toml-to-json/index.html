@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOML to JSON Converter — Free, Browser-Only, No Server Upload</title>
+  <meta name="description" content="Convert TOML to JSON instantly in your browser. Your data never leaves your computer. Free, fast, and privacy-friendly.">
+  <link rel="canonical" href="https://json-converter-tools.pages.dev/toml-to-json/">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header>
+    <a href="../" class="logo">⚙️ JSON Tools</a>
+    <nav>
+      <a href="../json-to-yaml/">JSON→YAML</a>
+      <a href="../yaml-to-json/">YAML→JSON</a>
+      <a href="../json-to-toml/">JSON→TOML</a>
+      <a href="../toml-to-json/" class="active">TOML→JSON</a>
+      <a href="../json-schema-validator/">Schema Validator</a>
+    </nav>
+  </header>
+  <div class="banner">⚡ Runs entirely in your browser. Your input data is never sent to a server.</div>
+
+  <main>
+    <h1>TOML → JSON Converter</h1>
+    <p class="subtitle">Enter TOML text and convert it to JSON format.</p>
+
+    <div class="actions">
+      <button id="convertBtn">Convert</button>
+      <button class="secondary" id="clearBtn">Clear</button>
+    </div>
+    <div id="errorMsg" class="error-msg" role="alert"></div>
+
+    <div class="converter">
+      <div class="pane">
+        <div class="pane-header">
+          <span class="pane-label">TOML Input</span>
+        </div>
+        <textarea id="input" placeholder='name = "Alice"
+age = 30
+
+[database]
+host = "localhost"
+port = 5432' spellcheck="false"></textarea>
+      </div>
+      <div class="pane">
+        <div class="pane-header">
+          <span class="pane-label">JSON Output</span>
+          <button class="copy-btn" id="copyBtn">Copy</button>
+        </div>
+        <textarea id="output" readonly placeholder="Conversion result will appear here" spellcheck="false"></textarea>
+      </div>
+    </div>
+  </main>
+
+  <footer>MIT License — All processing is done client-side. No data is collected or transmitted.</footer>
+
+  <script type="module">
+    import * as TOML from 'https://esm.sh/smol-toml@1';
+
+    const inputEl  = document.getElementById('input');
+    const outputEl = document.getElementById('output');
+    const errorMsg = document.getElementById('errorMsg');
+    const convertBtn = document.getElementById('convertBtn');
+    const copyBtn    = document.getElementById('copyBtn');
+    const clearBtn   = document.getElementById('clearBtn');
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.add('visible');
+      inputEl.classList.add('has-error');
+      outputEl.value = '';
+    }
+
+    function clearError() {
+      errorMsg.classList.remove('visible');
+      inputEl.classList.remove('has-error');
+    }
+
+    function convert() {
+      clearError();
+      const src = inputEl.value.trim();
+      if (!src) { showError('Please enter TOML.'); return; }
+
+      let obj;
+      try { obj = TOML.parse(src); }
+      catch { showError('Failed to parse TOML. Please check the syntax.'); return; }
+
+      outputEl.value = JSON.stringify(obj, null, 2);
+    }
+
+    convertBtn.addEventListener('click', convert);
+    inputEl.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') convert();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      if (!outputEl.value) return;
+      await navigator.clipboard.writeText(outputEl.value);
+      copyBtn.textContent = '✓ Copied';
+      setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      inputEl.value = '';
+      outputEl.value = '';
+      clearError();
+    });
+  </script>
+</body>
+</html>
